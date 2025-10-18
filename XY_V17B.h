@@ -98,6 +98,13 @@ public:
     uint16_t get_num_songs(size_t timeout_ms = 100);
     PlayMode get_play_mode(size_t timeout_ms = 100);
     EQMode get_eq_mode(size_t timeout_ms = 100);
+    uint8_t get_play_status(size_t timeout_ms = 100);
+    uint16_t get_current_song(size_t timeout_ms = 100);
+
+    // Drive selection and queries
+    void switch_drive(uint8_t drive);
+    uint8_t get_current_online_drive(size_t timeout_ms = 100);
+    uint8_t get_current_play_drive(size_t timeout_ms = 100);
 
 private:
     HardwareSerial &uart;
@@ -121,10 +128,14 @@ private:
     Command cmd_set_loop_mode = {"Set Loop-Mode", 0x18, 1};
     Command cmd_set_eq_mode = {"Set EQ-Mode", 0x1A, 1};
     Command cmd_set_volume = {"Set Volume", 0x13, 1};
+    Command cmd_switch_drive = {"Switch Drive", 0x0B, 1};
 
     // Queries: Name, Type, params_len, response_len
     Command query_number_of_songs = {"Q:NumberOfSongs", 0x0C, 0, 2}; // returns AA, 0C 02, S.N.H S.N.L SM
     Command query_play_mode = {"Query:PlayStatus", 0x01, 0, 1};      // returns AA 01 01 play status, SM
+    Command query_current_song = {"Q:CurrentSong", 0x0D, 0, 2};      // returns AA 0D 02 S.N.H S.N.L SM
+    Command query_online_drive = {"Q:OnlineDrive", 0x09, 0, 1};      // returns AA 09 01 drive, SM
+    Command query_play_drive = {"Q:PlayDrive", 0x0A, 0, 1};          // returns AA 0A 01 drive, SM
 
     // helper funcs
     bool validate_uart_active(const char *func_name);
