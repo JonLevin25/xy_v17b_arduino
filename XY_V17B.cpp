@@ -61,7 +61,7 @@ void XY_V17B::set_play_mode(PlayMode mode)
   if (!validate_uart_active(__func__))
     return;
 
-  send_cmd(cmd_select_song, {static_cast<uint8_t>(mode)});
+  send_cmd(cmd_set_loop_mode, {static_cast<uint8_t>(mode)});
 }
 
 void XY_V17B::set_eq_mode(EQMode mode)
@@ -69,7 +69,7 @@ void XY_V17B::set_eq_mode(EQMode mode)
   if (!validate_uart_active(__func__))
     return;
 
-  send_cmd(cmd_select_song, {static_cast<uint8_t>(mode)});
+  send_cmd(cmd_set_eq_mode, {static_cast<uint8_t>(mode)});
 }
 
 void XY_V17B::select_song(uint16_t song_index)
@@ -136,6 +136,55 @@ XY_V17B::PlayMode XY_V17B::get_play_mode(size_t timeout_ms)
     return PlayMode::UnknownOrError;
 
   return static_cast<PlayMode>(response.data[0]);
+}
+
+uint8_t XY_V17B::get_play_status(size_t timeout_ms)
+{
+  if (!validate_uart_active(__func__))
+    return 0xFF;
+  Response response = send_query(query_play_mode, timeout_ms);
+  if (!response.is_valid)
+    return 0xFF;
+  return response.data[0];
+}
+
+uint16_t XY_V17B::get_current_song(size_t timeout_ms)
+{
+  if (!validate_uart_active(__func__))
+    return 0;
+  Response response = send_query(query_current_song, timeout_ms);
+  if (!response.is_valid)
+    return 0;
+  uint8_t high = response.data[0];
+  uint8_t low = response.data[1];
+  return high << 8 | low;
+}
+
+void XY_V17B::switch_drive(uint8_t drive)
+{
+  if (!validate_uart_active(__func__))
+    return;
+  send_cmd(cmd_switch_drive, {drive});
+}
+
+uint8_t XY_V17B::get_current_online_drive(size_t timeout_ms)
+{
+  if (!validate_uart_active(__func__))
+    return 0xFF;
+  Response response = send_query(query_online_drive, timeout_ms);
+  if (!response.is_valid)
+    return 0xFF;
+  return response.data[0];
+}
+
+uint8_t XY_V17B::get_current_play_drive(size_t timeout_ms)
+{
+  if (!validate_uart_active(__func__))
+    return 0xFF;
+  Response response = send_query(query_play_drive, timeout_ms);
+  if (!response.is_valid)
+    return 0xFF;
+  return response.data[0];
 }
 
 #pragma endregion // Query Commands
